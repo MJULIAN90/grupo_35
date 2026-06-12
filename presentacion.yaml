@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: API MiniBlog
+  description: API REST para gestionar authors y posts usando Node.js, Express y PostgreSQL.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local
+  - url: https://tu-api.up.railway.app/api
+    description: Railway Production
+
+tags:
+  - name: Authors
+    description: Gestión de autores
+  - name: Posts
+    description: Gestión de posts
+
+paths:
+  /authors:
+    get:
+      tags: [Authors]
+      summary: Obtener todos los autores
+      responses:
+        "200":
+          description: Lista de autores
+    post:
+      tags: [Authors]
+      summary: Crear un nuevo autor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorInput"
+            example:
+              name: Ana García
+              email: ana@example.com
+              bio: Desarrolladora full-stack
+      responses:
+        "201":
+          description: Autor creado
+        "400":
+          description: Datos inválidos
+
+  /authors/{id}:
+    get:
+      tags: [Authors]
+      summary: Obtener un autor por ID
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Detalle del autor
+        "404":
+          description: Autor no encontrado
+
+    put:
+      tags: [Authors]
+      summary: Actualizar un autor
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorInput"
+      responses:
+        "200":
+          description: Autor actualizado
+        "404":
+          description: Autor no encontrado
+
+    delete:
+      tags: [Authors]
+      summary: Eliminar un autor
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Autor eliminado
+        "404":
+          description: Autor no encontrado
+
+  /posts:
+    get:
+      tags: [Posts]
+      summary: Obtener todos los posts
+      responses:
+        "200":
+          description: Lista de posts
+
+    post:
+      tags: [Posts]
+      summary: Crear un nuevo post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostInput"
+            example:
+              title: Introducción a Node.js
+              content: Node.js es un runtime de JavaScript...
+              author_id: 1
+              published: true
+      responses:
+        "201":
+          description: Post creado
+        "400":
+          description: Datos inválidos
+
+  /posts/{id}:
+    get:
+      tags: [Posts]
+      summary: Obtener un post por ID
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Detalle del post
+        "404":
+          description: Post no encontrado
+
+    put:
+      tags: [Posts]
+      summary: Actualizar un post
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostInput"
+      responses:
+        "200":
+          description: Post actualizado
+        "404":
+          description: Post no encontrado
+
+    delete:
+      tags: [Posts]
+      summary: Eliminar un post
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Post eliminado
+        "404":
+          description: Post no encontrado
+
+  /posts/author/{authorId}:
+    get:
+      tags: [Posts]
+      summary: Obtener posts de un autor
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Posts del autor
+        "404":
+          description: Autor no encontrado
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+  schemas:
+    Author:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Ana García
+        email:
+          type: string
+          example: ana@example.com
+        bio:
+          type: string
+          example: Desarrolladora full-stack
+        created_at:
+          type: string
+          format: date-time
+
+    AuthorInput:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          example: Ana García
+        email:
+          type: string
+          example: ana@example.com
+        bio:
+          type: string
+          example: Desarrolladora full-stack
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Introducción a Node.js
+        content:
+          type: string
+          example: Node.js es un runtime de JavaScript...
+        author_id:
+          type: integer
+          example: 1
+        published:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+
+    PostInput:
+      type: object
+      required:
+        - title
+        - content
+        - author_id
+      properties:
+        title:
+          type: string
+          example: Introducción a Node.js
+        content:
+          type: string
+          example: Node.js es un runtime de JavaScript...
+        author_id:
+          type: integer
+          example: 1
+        published:
+          type: boolean
+          example: false
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Recurso no encontrado
